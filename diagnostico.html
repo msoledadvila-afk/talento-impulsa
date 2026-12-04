@@ -1,6 +1,14 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-65NX0EDEJW"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-65NX0EDEJW');
+</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" href="/favicon.ico" sizes="any" />
@@ -317,6 +325,25 @@ a{color:inherit}
 .mail-notice strong{overflow-wrap:anywhere}
 .mail-notice .sub{margin-top:4px;font-size:13px;color:var(--text-dim)}
 
+/* ---- bloque "qué te llevás" arriba del formulario ---- */
+.intro-box{
+  width:100%;
+  max-width:560px;
+  margin-bottom:16px;
+  background:var(--card);
+  border:1px solid var(--border);
+  border-left:3px solid var(--gold);
+  border-radius:16px;
+  padding:18px 20px;
+}
+.intro-box ul{list-style:none;display:flex;flex-direction:column;gap:12px}
+.intro-box li{display:flex;gap:12px;align-items:flex-start}
+.intro-box .ico{font-size:18px;line-height:1.35;flex:0 0 auto}
+.intro-box strong{display:block;font-size:14px;font-weight:600;color:var(--gold-deep)}
+.intro-box span.txt{display:block;font-size:13.5px;line-height:1.5;color:var(--text-dim)}
+.lead-form .privacy-note{font-size:12px;color:var(--text-dim);text-align:center}
+.lead-form .privacy-note a{color:var(--gold-deep)}
+
 /* ---- formulario previo (nombre + mail) y paso de teléfono final ---- */
 .lead-form{
   width:100%;
@@ -450,8 +477,17 @@ src="https://www.facebook.com/tr?id=1452557287040235&ev=PageView&noscript=1"
 
 <div class="header">
   <h1>Diagnóstico PCA™</h1>
-  <p>Una charla de 20 a 25 minutos con nuestra asistente para identificar dónde estás perdiendo más tiempo, y qué pack de Talento Impulsa te conviene.</p>
+  <p>Una charla con nuestra asistente para identificar dónde estás perdiendo más tiempo y por dónde te conviene empezar.</p>
 </div>
+
+<section class="intro-box" id="intro-box" aria-label="Antes de empezar">
+  <ul>
+    <li><span class="ico" aria-hidden="true">🎯</span><div><strong>Qué te llevás</strong><span class="txt">Tus principales cuellos de botella en 5 áreas de trabajo y una recomendación concreta de por dónde empezar.</span></div></li>
+    <li><span class="ico" aria-hidden="true">⏱️</span><div><strong>Cuánto tarda</strong><span class="txt">Entre 20 y 25 minutos: 25 preguntas cortas, en formato charla.</span></div></li>
+    <li><span class="ico" aria-hidden="true">📱</span><div><strong>Desde el celular</strong><span class="txt">Lo podés hacer desde el teléfono, sin descargar nada.</span></div></li>
+    <li><span class="ico" aria-hidden="true">✉️</span><div><strong>Resultado por mail</strong><span class="txt">Lo ves en pantalla al terminar y te llega completo a tu mail. Es gratis.</span></div></li>
+  </ul>
+</section>
 
 <form class="lead-form" id="lead-form">
   <label>
@@ -465,6 +501,7 @@ src="https://www.facebook.com/tr?id=1452557287040235&ev=PageView&noscript=1"
   </label>
   <span class="field-error" id="lead-error"></span>
   <button type="submit" id="lead-submit">Empezar el diagnóstico</button>
+  <span class="privacy-note">Al empezar aceptás nuestra <a href="/privacidad" target="_blank" rel="noopener">política de privacidad</a>.</span>
 </form>
 
 <div class="progress-wrap" id="progress-wrap" style="display:none">
@@ -538,6 +575,25 @@ const utmParams = (function leerUtm() {
   }
   return salida;
 })();
+
+// ---- Medición: píxel de Meta + Google Analytics ---------------------------
+// Nunca se manda nombre, mail, teléfono ni respuestas: solo el nombre del
+// evento y datos de campaña. Si un bloqueador de anuncios saca fbq o gtag,
+// el diagnóstico sigue igual (todo va en try/catch).
+function medir(eventoMeta, esEstandar, eventoGa, extra) {
+  const params = Object.assign({ content_name: "diagnostico_pca" }, extra || {});
+  try {
+    if (typeof window.fbq === "function") {
+      window.fbq(esEstandar ? "track" : "trackCustom", eventoMeta, params);
+    }
+  } catch (e) { /* silencioso a propósito */ }
+  try {
+    if (typeof window.gtag === "function") {
+      window.gtag("event", eventoGa, Object.assign({}, utmParams));
+    }
+  } catch (e) { /* silencioso a propósito */ }
+}
+let leadMedido = false; // el Lead del diagnóstico se cuenta una sola vez
 
 // La sesión vive solo en memoria mientras dura esta visita a la página.
 // Si el visitante refresca a mitad de la entrevista, arranca de nuevo:
@@ -875,6 +931,10 @@ phoneInput.addEventListener("keydown", (e) => {
 });
 
 function finalizarEntrevista(resultado) {
+  if (!leadMedido) {
+    leadMedido = true;
+    medir("Lead", true, "generate_lead", { content_category: "diagnostico_completado" });
+  }
   inputRow.style.display = "none";
   progressWrap.style.display = "none";
 
@@ -997,7 +1057,10 @@ leadForm.addEventListener("submit", (e) => {
   leadSubmit.disabled = true;
   leadSubmit.textContent = "Arrancando...";
 
+  medir("EmpezarDiagnostico", false, "empezar_diagnostico");
+
   leadForm.style.display = "none";
+  document.getElementById("intro-box").style.display = "none";
   chatCard.style.display = "flex";
 
   datosContacto = { nombre, email };

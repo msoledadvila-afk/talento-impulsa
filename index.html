@@ -1472,7 +1472,7 @@ img{max-width:100%;display:block}
       </div>
     </div>
     <div class="footer-bottom">
-      <span>© 2026 Talento Impulsa Consulting · María Soledad Vila</span>
+      <span>© 2026 Talento Impulsa Consulting · María Soledad Vila · <a href="/privacidad" style="color:inherit;text-decoration:underline">Política de privacidad</a></span>
       <span>Modelo PCA™ — Productividad Consciente Aumentada</span>
     </div>
   </div>
@@ -1641,5 +1641,20 @@ reveals.forEach(r => obs.observe(r));
 })();
 </script>
 
+<script>
+// Evento Lead del píxel de Meta (y generate_lead en Google Analytics) cuando
+// alguien toca un botón de WhatsApp o de mail. Un solo listener en document
+// (event delegation): cubre todos los enlaces wa.me y mailto: de la página.
+document.addEventListener('click', function (e) {
+  var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+  if (!a) return;
+  var href = a.getAttribute('href') || '';
+  var canal = /^https:\/\/(wa\.me|api\.whatsapp\.com)\//i.test(href) ? 'whatsapp'
+            : (/^mailto:/i.test(href) ? 'mail' : null);
+  if (!canal) return;
+  try { if (typeof window.fbq === 'function') window.fbq('track', 'Lead', { content_name: 'contacto_' + canal, content_category: 'talentoimpulsa.com.ar' }); } catch (err) {}
+  try { if (typeof window.gtag === 'function') window.gtag('event', 'generate_lead', { method: canal }); } catch (err) {}
+});
+</script>
 </body>
 </html>
