@@ -842,6 +842,10 @@ img{max-width:100%;display:block}
 .founder-bio{font-size:17px;color:var(--text);margin-bottom:18px;line-height:1.65}
 .founder-bio em{font-family:var(--font-italic);font-style:italic;color:var(--gold-deep)}
 
+.tier-diag{position:relative;z-index:1;display:inline-block;margin-top:22px;align-self:flex-start;font-size:15px;font-weight:600;color:var(--gold-deep);border-bottom:1.5px solid currentColor;padding-bottom:2px;transition:color .25s}
+.tier-diag:hover{color:var(--text)}
+.founder-diag{margin-top:32px;background:var(--gold-deep);color:var(--cream)}
+.founder-diag:hover{background:var(--text);color:var(--cream)}
 .founder-cred{
   margin-top:32px;display:flex;gap:12px;flex-wrap:wrap;
 }
@@ -1006,7 +1010,7 @@ img{max-width:100%;display:block}
       <a href="#servicios">Servicios</a>
       <a href="#fundadora">Fundadora</a>
       <a href="blog/">Blog</a>
-      <a href="diagnostico.html" class="nav-cta-secondary">Probá tu diagnóstico gratis</a>
+      <a href="/diagnostico?utm_source=web&amp;utm_medium=boton&amp;utm_content=menu" class="nav-cta-secondary" data-diag="menu">Diagnóstico gratis</a>
       <a href="#contacto" class="nav-cta">Conversemos</a>
     </div>
     <button class="menu-toggle" id="menu-toggle" aria-label="Menú">
@@ -1023,7 +1027,7 @@ img{max-width:100%;display:block}
     <h1 class="hero-title">Consultoría en IA para que no se te pase <em>ni un vencimiento</em></h1>
     <p class="hero-sub">Para profesionales independientes con cartera de clientes. Con un diagnóstico inicial vemos en qué se te va el tiempo, te enseñamos a delegarle tareas a la IA de a poco, sin perder el control, y, cuando tu estudio lo necesita, te armamos un sistema con alertas para cada vencimiento.</p>
     <div class="hero-actions">
-      <a href="/diagnostico" class="btn btn-primary">Probá tu diagnóstico gratis <span class="btn-arrow">→</span></a>
+      <a href="/diagnostico?utm_source=web&amp;utm_medium=boton&amp;utm_content=hero" class="btn btn-primary" data-diag="hero">Probá tu diagnóstico gratis <span class="btn-arrow">→</span></a>
       <a href="#servicios" class="btn btn-secondary">Ver servicios</a>
     </div>
     <p class="hero-note">Diagnóstico claro antes de invertir un peso.</p>
@@ -1146,6 +1150,7 @@ img{max-width:100%;display:block}
             <strong>Para quién</strong>
             Profesionales independientes con cartera de clientes que quieren ver los primeros cambios en 48 a 72 horas (objetivo del Modelo), no en seis meses.
           </div>
+          <a href="/diagnostico?utm_source=web&amp;utm_medium=boton&amp;utm_content=pack" class="tier-diag" data-diag="pack">¿Es para vos? Hacé el diagnóstico →</a>
         </div>
         <div class="tier-content">
           <h4>Qué incluye</h4>
@@ -1410,6 +1415,7 @@ img{max-width:100%;display:block}
           <span class="cred">Buenos Aires</span>
           <span class="cred">Argentina</span>
         </div>
+        <a href="/diagnostico?utm_source=web&amp;utm_medium=boton&amp;utm_content=fundadora" class="btn btn-primary founder-diag" data-diag="fundadora">Empezá por el diagnóstico <span class="btn-arrow">→</span></a>
       </div>
     </div>
   </div>
@@ -1665,6 +1671,27 @@ document.addEventListener('click', function (e) {
   if (!canal) return;
   try { if (typeof window.fbq === 'function') window.fbq('track', 'Lead', { content_name: 'contacto_' + canal, content_category: 'talentoimpulsa.com.ar' }); } catch (err) {}
   try { if (typeof window.gtag === 'function') window.gtag('event', 'generate_lead', { method: canal }); } catch (err) {}
+});
+</script>
+
+<script>
+// ClickDiagnostico: un solo evento para todos los botones hacia /diagnostico,
+// con el parámetro "ubicacion" (hero, menu, pack, fundadora, blog) tomado de
+// data-diag. Va al píxel de Meta (trackCustom) y a Google Analytics. Un solo
+// listener en document (event delegation). Si un bloqueador saca fbq o gtag,
+// el enlace funciona igual.
+document.addEventListener('click', function (e) {
+  var a = e.target && e.target.closest ? e.target.closest('a[data-diag]') : null;
+  if (!a) return;
+  var ubicacion = a.getAttribute('data-diag');
+  try { if (typeof window.fbq === 'function') window.fbq('trackCustom', 'ClickDiagnostico', { ubicacion: ubicacion }); } catch (err) {}
+  try { if (typeof window.gtag === 'function') window.gtag('event', 'ClickDiagnostico', { ubicacion: ubicacion, transport_type: 'beacon' }); } catch (err) {}
+  // Pequeña espera para que los eventos salgan antes de cambiar de página.
+  // No se aplica si abren en otra pestaña (ctrl/cmd/shift/clic del medio).
+  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === '_blank') return;
+  e.preventDefault();
+  var destino = a.href;
+  setTimeout(function () { window.location.href = destino; }, 250);
 });
 </script>
 </body>

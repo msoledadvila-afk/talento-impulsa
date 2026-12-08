@@ -186,7 +186,7 @@ a.saga-next:hover{border-color:var(--gold-soft);transform:translateY(-2px)}
       <a href="/#metodo">Modelo PCA™</a>
       <a href="/#servicios">Servicios</a>
       <a href="/blog/">Blog</a>
-      <a href="/diagnostico.html" class="nav-cta-secondary">Probá tu diagnóstico gratis</a>
+      <a href="/diagnostico?utm_source=web&amp;utm_medium=boton&amp;utm_content=menu" class="nav-cta-secondary" data-diag="menu">Diagnóstico gratis</a>
       <a href="/#contacto" class="nav-cta">Conversemos</a>
     </div>
     <button class="menu-toggle" id="menu-toggle" aria-label="Menú">
@@ -248,10 +248,18 @@ a.saga-next:hover{border-color:var(--gold-soft);transform:translateY(-2px)}
           <h3>¿Tu equipo de ventas necesita esto?</h3>
           <p>El diagnóstico PCA™ te dice si Scripts Comerciales es el pack que te conviene.</p>
         </div>
-        <a href="/diagnostico.html" class="cta-box-btn">Probar el diagnóstico →</a>
+        <a href="/diagnostico?utm_source=web&amp;utm_medium=boton&amp;utm_content=blog" class="cta-box-btn" data-diag="blog">Probar el diagnóstico →</a>
       </div>
 
       <p>Un equipo comercial con criterio propio y una base sólida de IA detrás no compite con más volumen de mensajes — compite con mejores conversaciones, todas las veces.</p>
+
+      <div class="cta-box">
+        <div class="cta-box-text">
+          <h3>¿Cuánto depende tu trabajo de tu memoria?</h3>
+          <p>Diagnóstico claro antes de invertir un peso.</p>
+        </div>
+        <a href="/diagnostico?utm_source=web&amp;utm_medium=boton&amp;utm_content=blog" class="cta-box-btn" data-diag="blog">Hacé el diagnóstico →</a>
+      </div>
 
       <a href="/blog/prompt-studio-pca-criterio-compartido.html" class="saga-next">
         <span class="saga-next-label">Seguí con Saga II · El Modelo PCA™ en uso</span>
@@ -317,5 +325,25 @@ links.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
 }));
 </script>
 
+<script>
+// ClickDiagnostico: un solo evento para todos los botones hacia /diagnostico,
+// con el parámetro "ubicacion" (hero, menu, pack, fundadora, blog) tomado de
+// data-diag. Va al píxel de Meta (trackCustom) y a Google Analytics. Un solo
+// listener en document (event delegation). Si un bloqueador saca fbq o gtag,
+// el enlace funciona igual.
+document.addEventListener('click', function (e) {
+  var a = e.target && e.target.closest ? e.target.closest('a[data-diag]') : null;
+  if (!a) return;
+  var ubicacion = a.getAttribute('data-diag');
+  try { if (typeof window.fbq === 'function') window.fbq('trackCustom', 'ClickDiagnostico', { ubicacion: ubicacion }); } catch (err) {}
+  try { if (typeof window.gtag === 'function') window.gtag('event', 'ClickDiagnostico', { ubicacion: ubicacion, transport_type: 'beacon' }); } catch (err) {}
+  // Pequeña espera para que los eventos salgan antes de cambiar de página.
+  // No se aplica si abren en otra pestaña (ctrl/cmd/shift/clic del medio).
+  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === '_blank') return;
+  e.preventDefault();
+  var destino = a.href;
+  setTimeout(function () { window.location.href = destino; }, 250);
+});
+</script>
 </body>
 </html>
