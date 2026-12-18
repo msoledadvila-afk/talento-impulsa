@@ -1175,7 +1175,6 @@ main.d-page > section{position:relative;z-index:1;background:transparent}
 .flecha-ancha{flex:0 0 170px}
 .alertas{display:flex;flex-direction:column;gap:10px;font-size:14.5px}
 .alerta{display:flex;gap:12px;align-items:center;border:1px solid rgba(154,123,61,.2);border-radius:12px;padding:12px 14px;background:#fff}
-.alerta.prim{border-left:3px solid var(--gold);align-items:flex-start}
 .alerta strong{color:var(--text);font-weight:600}
 .alerta small{display:block;color:#6B6155;font-size:14px}
 .alerta svg{flex:0 0 18px}
@@ -1337,15 +1336,8 @@ main.d-page > section{position:relative;z-index:1;background:transparent}
 .alerta{align-items:center;padding:14px 16px;font-size:15px;position:relative;animation:alerta-on 6s ease-out infinite}
 .alerta > div{flex:1;min-width:0}
 .alerta small{font-size:13.5px}
-.alerta.a1{animation-delay:1.2s}.alerta.a2{animation-delay:3.2s}.alerta.a3{animation-delay:5.2s}
-@keyframes alerta-on{0%{border-color:rgba(154,123,61,.2);background:#fff;transform:none;box-shadow:none}
-  4%{border-color:#9A7B3D;background:#FFF8E8;transform:translateX(6px);box-shadow:0 10px 26px rgba(117,88,42,.18)}
-  24%{border-color:rgba(154,123,61,.35);background:#fff;transform:none;box-shadow:0 4px 12px rgba(117,88,42,.06)}
-  100%{border-color:rgba(154,123,61,.2);background:#fff;transform:none;box-shadow:none}}
-.alerta-ok{flex:0 0 24px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#6E8B4E;color:#fff;transform:scale(0);animation:ok-pop 6s ease-out infinite}
-.alerta.a1 .alerta-ok{animation-delay:1.3s}.alerta.a2 .alerta-ok{animation-delay:3.3s}.alerta.a3 .alerta-ok{animation-delay:5.3s}
-@keyframes ok-pop{0%{transform:scale(0)}5%{transform:scale(1.2)}9%,88%{transform:scale(1)}96%,100%{transform:scale(0)}}
-.campana{transform-origin:50% 10%;animation:campana 6s ease-in-out 3.2s infinite}
+@keyframes alerta-on{0%{transform:none;box-shadow:none}4%{transform:translateX(6px);box-shadow:0 10px 26px rgba(117,88,42,.18)}24%{transform:none;box-shadow:0 4px 12px rgba(117,88,42,.06)}100%{transform:none;box-shadow:none}}
+.campana{transform-origin:50% 10%;animation:campana 8s ease-in-out 3.2s infinite}
 @keyframes campana{0%,12%,100%{transform:rotate(0)}2%{transform:rotate(16deg)}4%{transform:rotate(-14deg)}6%{transform:rotate(10deg)}8%{transform:rotate(-6deg)}}
 
 @media(max-width:880px){
@@ -1384,6 +1376,30 @@ main.d-page > section{position:relative;z-index:1;background:transparent}
 .founder-img-frame img{border-radius:0;object-position:50% 50%;transform:scale(1.32);transform-origin:50% 54%}
 .founder-stamp{z-index:2}
 @media(prefers-reduced-motion:reduce){.founder-aura,.founder-img-frame,.founder-img-frame img{animation:none}}
+
+/* ---------- alertas que pasan solas de «falta completar» a listas (ciclo de 8 s, igual que los puntos de la flecha) ---------- */
+@property --on{syntax:'<number>';inherits:true;initial-value:0}
+.alerta{--rojo:#B54A3A;--verde:#6E8B4E;
+  border-left:4px solid color-mix(in srgb,var(--verde) calc(var(--on)*100%),var(--rojo));
+  background:color-mix(in srgb,#FFFFFF calc(var(--on)*100%),#FFF3EF);
+  animation:alerta-on 8s ease-out infinite,var(--ciclo) 8s linear infinite}
+.alerta.a1{--ciclo:on1;animation-delay:1.2s,0s}
+.alerta.a2{--ciclo:on2;animation-delay:3.2s,0s}
+.alerta.a3{--ciclo:on3;animation-delay:5.2s,0s}
+@keyframes on1{0%,14.9%{--on:0}15%,93.9%{--on:1}94%,100%{--on:0}}
+@keyframes on2{0%,39.9%{--on:0}40%,93.9%{--on:1}94%,100%{--on:0}}
+@keyframes on3{0%,64.9%{--on:0}65%,93.9%{--on:1}94%,100%{--on:0}}
+.estado{flex:0 0 26px;display:grid;place-items:center}
+.estado > span{grid-area:1/1;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 15px Outfit,sans-serif;transition:opacity .25s,transform .35s cubic-bezier(.34,1.56,.64,1)}
+.alerta-falta{background:var(--rojo);opacity:calc(1 - var(--on));transform:scale(calc(1 - var(--on)*.6));animation:falta-late 1.2s ease-in-out infinite}
+.alerta-ok{background:var(--verde);opacity:var(--on);transform:scale(calc(.4 + var(--on)*.6))}
+@keyframes falta-late{0%,100%{box-shadow:0 0 0 0 rgba(181,74,58,.45)}50%{box-shadow:0 0 0 5px rgba(181,74,58,0)}}
+.estado-txt{display:grid}
+.estado-txt small{grid-area:1/1;transition:opacity .3s}
+.t-falta{color:var(--rojo)!important;font-weight:500;opacity:calc(1 - var(--on))}
+.t-ok{opacity:var(--on)}
+.campana{animation-duration:8s}
+@media(prefers-reduced-motion:reduce){.alerta{--on:1;animation:none}.alerta-falta{animation:none}}
 </style>
 </head>
 <body>
@@ -1453,16 +1469,16 @@ main.d-page > section{position:relative;z-index:1;background:transparent}
             </defs>
             <path d="M4 64 C44 74 80 56 114 42 C128 36 140 32 152 30 L147 12 L204 36 L156 66 L153 49 C141 51 129 55 117 61 C82 80 44 82 4 70 Z" fill="url(#flechaG)"/>
             <path d="M4 64 C44 74 80 56 114 42 C128 36 140 32 152 30 L147 12 L204 36 L156 66 L153 49 C141 51 129 55 117 61 C82 80 44 82 4 70 Z" fill="url(#flechaBrillo)"/>
-            <circle r="6" fill="#F0DA9C" stroke="#75582A" stroke-opacity=".35" opacity="0"><animateMotion dur="6s" begin="0s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;.001;.2;1" calcMode="linear" path="M8 58 C 45 66, 80 50, 112 40 C 130 34, 146 32, 168 34"/><animate attributeName="opacity" dur="6s" begin="0s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;.02;.17;.21;1"/></circle><circle r="6" fill="#F2C9A6" stroke="#75582A" stroke-opacity=".35" opacity="0"><animateMotion dur="6s" begin="2s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;.001;.2;1" calcMode="linear" path="M8 58 C 45 66, 80 50, 112 40 C 130 34, 146 32, 168 34"/><animate attributeName="opacity" dur="6s" begin="2s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;.02;.17;.21;1"/></circle><circle r="6" fill="#D2DBB6" stroke="#75582A" stroke-opacity=".35" opacity="0"><animateMotion dur="6s" begin="4s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;.001;.2;1" calcMode="linear" path="M8 58 C 45 66, 80 50, 112 40 C 130 34, 146 32, 168 34"/><animate attributeName="opacity" dur="6s" begin="4s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;.02;.17;.21;1"/></circle>
+            <circle r="6" fill="#F0DA9C" stroke="#75582A" stroke-opacity=".35" opacity="0"><animateMotion dur="8s" begin="0s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;.001;.15;1" calcMode="linear" path="M8 58 C 45 66, 80 50, 112 40 C 130 34, 146 32, 168 34"/><animate attributeName="opacity" dur="8s" begin="0s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;.02;.13;.16;1"/></circle><circle r="6" fill="#F2C9A6" stroke="#75582A" stroke-opacity=".35" opacity="0"><animateMotion dur="8s" begin="2s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;.001;.15;1" calcMode="linear" path="M8 58 C 45 66, 80 50, 112 40 C 130 34, 146 32, 168 34"/><animate attributeName="opacity" dur="8s" begin="2s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;.02;.13;.16;1"/></circle><circle r="6" fill="#D2DBB6" stroke="#75582A" stroke-opacity=".35" opacity="0"><animateMotion dur="8s" begin="4s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;.001;.15;1" calcMode="linear" path="M8 58 C 45 66, 80 50, 112 40 C 130 34, 146 32, 168 34"/><animate attributeName="opacity" dur="8s" begin="4s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;.02;.13;.16;1"/></circle>
           </svg>
           <span class="paso-flecha-txt">El Modelo PCA™ ordena</span>
         </div>
         <div class="antes-col antes-sistema">
           <h3>Sistema de Alertas PCA™ <span class="en-vivo"><i></i>funcionando</span></h3>
           <div class="alertas">
-            <div class="alerta a1"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9A7B3D" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><div><strong>Vencimiento Cliente G.</strong><small>Agendado: vence el 20, aviso 3 días antes</small></div><span class="alerta-ok" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div>
-            <div class="alerta a2"><svg class="campana" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9A7B3D" stroke-width="1.8" stroke-linecap="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 8 2.5 8h-17S6 15 6 9"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><div><strong>Recordatorio enviado</strong><small>Llamar el lunes a las 10</small></div><span class="alerta-ok" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div>
-            <div class="alerta a3"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9A7B3D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 20.5V16h-4.5"/></svg><div><strong>Cliente 07 · alerta en 2 días</strong><small>Calendario sincronizado</small></div><span class="alerta-ok" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div>
+            <div class="alerta a1"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9A7B3D" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><div><strong>Vencimiento Cliente G.</strong><span class="estado-txt"><small class="t-falta">Falta completar: ¿cuándo vence?</small><small class="t-ok">Agendado: vence el 20, aviso 3 días antes</small></span></div><span class="estado" aria-hidden="true"><span class="alerta-falta">!</span><span class="alerta-ok"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></span></div>
+            <div class="alerta a2"><svg class="campana" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9A7B3D" stroke-width="1.8" stroke-linecap="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 8 2.5 8h-17S6 15 6 9"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><div><strong>Llamar el lunes</strong><span class="estado-txt"><small class="t-falta">Falta completar: sin recordatorio</small><small class="t-ok">Recordatorio enviado para el lunes a las 10</small></span></div><span class="estado" aria-hidden="true"><span class="alerta-falta">!</span><span class="alerta-ok"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></span></div>
+            <div class="alerta a3"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9A7B3D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 20.5V16h-4.5"/></svg><div><strong>Cliente 07 · vence el martes</strong><span class="estado-txt"><small class="t-falta">Falta completar: sin alerta</small><small class="t-ok">Calendario sincronizado, alerta en 2 días</small></span></div><span class="estado" aria-hidden="true"><span class="alerta-falta">!</span><span class="alerta-ok"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></span></div>
           </div>
         </div>
       </div>
