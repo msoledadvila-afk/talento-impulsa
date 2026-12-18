@@ -160,7 +160,7 @@ src="https://www.facebook.com/tr?id=1452557287040235&ev=PageView&noscript=1"
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
 <style>
 /* ============ TOKENS ============ */
@@ -1359,6 +1359,16 @@ main.d-page > section{position:relative;z-index:1;background:transparent}
   .alerta-ok{transform:none}
   .seda-luz{display:none}
 }
+
+/* ---------- fuente de los títulos: Young Serif (elegida el 18/12) ---------- */
+:root{--font-display:'Young Serif',Georgia,serif;--font-italic:'Young Serif',Georgia,serif}
+:is(h1,h2,h3,h4,.esencia,.hero-title .hl,.paso-circ,.cifra-num,.tier-name,.tier-product-name,.acomp-title,.caso-quote,.cita-quote,.postura-claim,.founder-name,.founder-stamp,.footer-brand){font-weight:400}
+/* Young Serif no tiene itálica: las palabras destacadas van en bronce, rectas */
+:is(h1,h2,h3,.tier-name,.tier-product-name,.acomp-title,.cita-quote,.postura-claim,.founder-name,.footer-brand,.brand-text) em,.caso-quote,.cita-quote,.postura-claim,.founder-stamp{font-style:normal}
+.hero-title{font-size:clamp(40px,5.6vw,66px);line-height:1.08}
+.esencia{font-size:clamp(34px,3.8vw,44px)}
+.paso-circ{font-size:56px}
+.brand-text em{font-family:'Young Serif',Georgia,serif;font-size:16px}
 </style>
 </head>
 <body>
