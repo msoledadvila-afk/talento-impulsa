@@ -1400,6 +1400,20 @@ main.d-page > section{position:relative;z-index:1;background:transparent}
 .t-ok{opacity:var(--on)}
 .campana{animation-duration:8s}
 @media(prefers-reduced-motion:reduce){.alerta{--on:1;animation:none}.alerta-falta{animation:none}}
+
+/* ---------- fondo apenas dorado (18/12) ---------- */
+body{background:linear-gradient(180deg,#F8F0E2 0%,#F2E6CF 22%,#F8F0E2 45%,#F1E4CB 70%,#F8F0E2 100%)}
+.nav{background:rgba(248,240,226,.86)}
+@media(max-width:880px){.nav-links{background:#F8F0E2}}
+
+/* ---------- «ni un vencimiento»: resaltador que avanza de izquierda a derecha ---------- */
+.hero-title .hl{animation:none;-webkit-box-decoration-break:slice;box-decoration-break:slice;color:var(--bronze-dark);padding:0 4px;
+  background-image:linear-gradient(100deg,rgba(226,205,152,.15) 0%,rgba(226,205,152,.9) 6%,rgba(219,193,128,.95) 94%,rgba(226,205,152,.2) 100%),linear-gradient(90deg,var(--gold),var(--bronze-dark));
+  background-repeat:no-repeat;background-position:0 86%,0 94%;background-size:0% 58%,0% 3px;
+  transition:background-size 1.3s cubic-bezier(.65,0,.35,1)}
+.hero-title .hl.in{background-size:0% 58%,100% 3px}
+.hero-title:hover .hl,.hero-title .hl.marca{background-size:100% 58%,100% 3px;color:var(--bronze-dark)}
+@media(prefers-reduced-motion:reduce){.hero-title .hl{transition:none;background-size:0% 58%,100% 3px}}
 </style>
 </head>
 <body>
@@ -2003,6 +2017,15 @@ tabs.forEach(t => {
     document.getElementById('panel-' + target).classList.add('active');
   });
 });
+
+// Resaltado de «ni un vencimiento»: primero se dibuja la línea; en pantallas táctiles
+// (sin mouse) el resaltador pasa solo una vez, de izquierda a derecha.
+(function () {
+  const hl = document.querySelector('.hero-title .hl');
+  if (!hl) return;
+  setTimeout(() => hl.classList.add('in'), 700);
+  if (window.matchMedia('(hover: none)').matches) setTimeout(() => hl.classList.add('marca'), 2200);
+})();
 
 // Reveal on scroll
 const reveals = document.querySelectorAll('.reveal');
