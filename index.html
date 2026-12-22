@@ -1377,29 +1377,50 @@ main.d-page > section{position:relative;z-index:1;background:transparent}
 .founder-stamp{z-index:2}
 @media(prefers-reduced-motion:reduce){.founder-aura,.founder-img-frame,.founder-img-frame img{animation:none}}
 
-/* ---------- alertas que pasan solas de «falta completar» a listas (ciclo de 8 s, igual que los puntos de la flecha) ---------- */
-@property --on{syntax:'<number>';inherits:true;initial-value:0}
-.alerta{--rojo:#B54A3A;--verde:#6E8B4E;
-  border-left:4px solid color-mix(in srgb,var(--verde) calc(var(--on)*100%),var(--rojo));
-  background:color-mix(in srgb,#FFFFFF calc(var(--on)*100%),#FFF3EF);
-  animation:alerta-on 8s ease-out infinite,var(--ciclo) 8s linear infinite}
-.alerta.a1{--ciclo:on1;animation-delay:1.2s,0s}
-.alerta.a2{--ciclo:on2;animation-delay:3.2s,0s}
-.alerta.a3{--ciclo:on3;animation-delay:5.2s,0s}
-@keyframes on1{0%,14.9%{--on:0}15%,93.9%{--on:1}94%,100%{--on:0}}
-@keyframes on2{0%,39.9%{--on:0}40%,93.9%{--on:1}94%,100%{--on:0}}
-@keyframes on3{0%,64.9%{--on:0}65%,93.9%{--on:1}94%,100%{--on:0}}
+/* ---------- alertas que pasan solas de «falta completar» (rojo) a listas (tilde verde) ----------
+   Ciclo de 8 s, igual que los puntos de la flecha: cada alerta se tilda cuando llega su nota
+   (1,2 s · 3,2 s · 5,2 s) y las tres vuelven a rojo al final. Keyframes directos, sin variables animadas,
+   para que se vea igual en todos los navegadores. */
+.alerta{--rojo:#B54A3A;--verde:#6E8B4E;border-left:4px solid var(--rojo);background:#FFF3EF}
 .estado{flex:0 0 26px;display:grid;place-items:center}
-.estado > span{grid-area:1/1;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 15px Outfit,sans-serif;transition:opacity .25s,transform .35s cubic-bezier(.34,1.56,.64,1)}
-.alerta-falta{background:var(--rojo);opacity:calc(1 - var(--on));transform:scale(calc(1 - var(--on)*.6));animation:falta-late 1.2s ease-in-out infinite}
-.alerta-ok{background:var(--verde);opacity:var(--on);transform:scale(calc(.4 + var(--on)*.6))}
-@keyframes falta-late{0%,100%{box-shadow:0 0 0 0 rgba(181,74,58,.45)}50%{box-shadow:0 0 0 5px rgba(181,74,58,0)}}
+.estado > span{grid-area:1/1;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 15px Outfit,sans-serif}
+.alerta-falta{background:var(--rojo)}
+.alerta-ok{background:var(--verde);opacity:0;transform:scale(.4)}
 .estado-txt{display:grid}
-.estado-txt small{grid-area:1/1;transition:opacity .3s}
-.t-falta{color:var(--rojo)!important;font-weight:500;opacity:calc(1 - var(--on))}
-.t-ok{opacity:var(--on)}
-.campana{animation-duration:8s}
-@media(prefers-reduced-motion:reduce){.alerta{--on:1;animation:none}.alerta-falta{animation:none}}
+.estado-txt small{grid-area:1/1}
+.t-falta{color:var(--rojo)!important;font-weight:500}
+.t-ok{opacity:0}
+@keyframes falta-late{0%,100%{box-shadow:0 0 0 0 rgba(181,74,58,.45)}50%{box-shadow:0 0 0 5px rgba(181,74,58,0)}}
+@keyframes borde1{0%,13%{border-left-color:#B54A3A;background-color:#FFF3EF}15%,92%{border-left-color:#6E8B4E;background-color:#FFFFFF}94%,100%{border-left-color:#B54A3A;background-color:#FFF3EF}}
+@keyframes sale1{0%,13%{opacity:1;transform:scale(1)}15%,92%{opacity:0;transform:scale(.4)}94%,100%{opacity:1;transform:scale(1)}}
+@keyframes entra1{0%,13%{opacity:0;transform:scale(.4)}15%{opacity:1;transform:scale(1.25)}17%,92%{opacity:1;transform:scale(1)}94%,100%{opacity:0;transform:scale(.4)}}
+.alerta.a1{animation:alerta-on 8s ease-out 1.2s infinite,borde1 8s linear infinite}
+.alerta.a1 .alerta-falta{animation:sale1 8s linear infinite,falta-late 1.2s ease-in-out infinite}
+.alerta.a1 .alerta-ok{animation:entra1 8s linear infinite}
+.alerta.a1 .t-falta{animation:sale1 8s linear infinite}
+.alerta.a1 .t-ok{animation:entra1 8s linear infinite}
+@keyframes borde2{0%,38%{border-left-color:#B54A3A;background-color:#FFF3EF}40%,92%{border-left-color:#6E8B4E;background-color:#FFFFFF}94%,100%{border-left-color:#B54A3A;background-color:#FFF3EF}}
+@keyframes sale2{0%,38%{opacity:1;transform:scale(1)}40%,92%{opacity:0;transform:scale(.4)}94%,100%{opacity:1;transform:scale(1)}}
+@keyframes entra2{0%,38%{opacity:0;transform:scale(.4)}40%{opacity:1;transform:scale(1.25)}42%,92%{opacity:1;transform:scale(1)}94%,100%{opacity:0;transform:scale(.4)}}
+.alerta.a2{animation:alerta-on 8s ease-out 3.2s infinite,borde2 8s linear infinite}
+.alerta.a2 .alerta-falta{animation:sale2 8s linear infinite,falta-late 1.2s ease-in-out infinite}
+.alerta.a2 .alerta-ok{animation:entra2 8s linear infinite}
+.alerta.a2 .t-falta{animation:sale2 8s linear infinite}
+.alerta.a2 .t-ok{animation:entra2 8s linear infinite}
+@keyframes borde3{0%,63%{border-left-color:#B54A3A;background-color:#FFF3EF}65%,92%{border-left-color:#6E8B4E;background-color:#FFFFFF}94%,100%{border-left-color:#B54A3A;background-color:#FFF3EF}}
+@keyframes sale3{0%,63%{opacity:1;transform:scale(1)}65%,92%{opacity:0;transform:scale(.4)}94%,100%{opacity:1;transform:scale(1)}}
+@keyframes entra3{0%,63%{opacity:0;transform:scale(.4)}65%{opacity:1;transform:scale(1.25)}67%,92%{opacity:1;transform:scale(1)}94%,100%{opacity:0;transform:scale(.4)}}
+.alerta.a3{animation:alerta-on 8s ease-out 5.2s infinite,borde3 8s linear infinite}
+.alerta.a3 .alerta-falta{animation:sale3 8s linear infinite,falta-late 1.2s ease-in-out infinite}
+.alerta.a3 .alerta-ok{animation:entra3 8s linear infinite}
+.alerta.a3 .t-falta{animation:sale3 8s linear infinite}
+.alerta.a3 .t-ok{animation:entra3 8s linear infinite}
+.t-falta,.t-ok{transform-origin:0 50%}
+@media(prefers-reduced-motion:reduce){
+  .alerta.a1,.alerta.a2,.alerta.a3{animation:none;border-left-color:var(--verde);background:#fff}
+  .alerta .alerta-falta,.alerta .t-falta{animation:none;opacity:0}
+  .alerta .alerta-ok,.alerta .t-ok{animation:none;opacity:1;transform:none}
+}
 
 /* ---------- fondo apenas dorado (18/12) ---------- */
 body{background:linear-gradient(180deg,#F8F0E2 0%,#F2E6CF 22%,#F8F0E2 45%,#F1E4CB 70%,#F8F0E2 100%)}
